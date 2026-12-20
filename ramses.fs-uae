@@ -1,0 +1,8 @@
+# Les Reliques de Ramsès II (Amiga AGA) dans FS-UAE : un A1200 de base (2 Mo chip, pas de fast)
+[fs-uae]
+amiga_model = A1200
+floppy_drive_0 = build/ramses.adf
+floppy_drive_speed = 0
+floppy_drive_volume = 0
+joystick_port_1 = keyboard
+# kickstart_file = ~/Documents/FS-UAE/Kickstarts/kick31-a1200.rom

@@ -1,0 +1,5 @@
+Outils PC du jeu :
+  tombeau.py         un tombeau de RamsesJFX -> .fai, .fab, .avt (et --communs)
+  apercu_tombeau.py  recompose les salles en PNG (assets/apercu) pour vérifier
+  salles.py          fonctions communes (explorateur, panneau, hud)
+  musique.py, synthe.py  la musique et les bruitages

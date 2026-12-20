@@ -1,0 +1,19 @@
+{
+ "mode": "hijaz en ré",
+ "phrases": [
+  "D4 Eb4 F#4 G4 A4 - G4 F#4 G4 F#4 Eb4 D4 D4 - - -",
+  "A4 Bb4 C5 D5 C5 Bb4 A4 - G4 A4 Bb4 A4 G4 F#4 G4 -",
+  "D5 - C5 Bb4 A4 Bb4 A4 G4 F#4 G4 A4 G4 F#4 Eb4 D4 -",
+  "F#4 G4 A4 F#4 Eb4 D4 Eb4 F#4 G4 F#4 Eb4 D4 D4 - - -",
+  "A3 D4 Eb4 F#4 G4 F#4 Eb4 D4 A4 - Bb4 A4 G4 F#4 Eb4 D4",
+  "D4 - - - A3 - D4 - Eb4 D4 Eb4 F#4 D4 - - -"
+ ],
+ "bourdon": [
+  "D2",
+  "D2",
+  "A2",
+  "D2"
+ ],
+ "transposition": 0,
+ "tempo": 1
+}

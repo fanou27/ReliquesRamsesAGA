@@ -1,0 +1,15 @@
+{
+    // Reglages propres a ce projet Amiga
+    "files.associations": {
+        "*.s": "m68k",
+        "*.i": "m68k",
+        "*.asm": "m68k",
+        "startup-sequence": "plaintext",
+        "*.fs-uae": "ini"
+    },
+    "editor.rulers": [80],
+    "C_Cpp.default.compilerPath": "",
+    "C_Cpp.errorSquiggles": "enabled",
+    // Cache le bouton "Run C/C++ File" qui compilerait avec le gcc de Linux
+    "C_Cpp.debugShortcut": false
+}

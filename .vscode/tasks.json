@@ -1,0 +1,45 @@
+{
+    // Tâches VS Code pour le développement Amiga (vbcc + FS-UAE)
+    // Ctrl+Maj+B : compiler  |  Terminal > Exécuter la tâche... : les autres
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Amiga : compiler",
+            "type": "shell",
+            "command": "make",
+            "group": { "kind": "build", "isDefault": true },
+            "problemMatcher": {"owner": "vbcc", "source": "vbcc", "fileLocation": ["relative", "${workspaceFolder}"], "pattern": {"regexp": "^(warning|error) (\\d+) in line (\\d+) of \"(.*)\": (.*)$", "severity": 1, "code": 2, "location": 3, "file": 4, "message": 5}},
+            "presentation": { "reveal": "always", "clear": true }
+        },
+        {
+            "label": "Amiga : créer la disquette ADF",
+            "type": "shell",
+            "command": "make adf",
+            "group": "build",
+            "problemMatcher": {"owner": "vbcc", "source": "vbcc", "fileLocation": ["relative", "${workspaceFolder}"], "pattern": {"regexp": "^(warning|error) (\\d+) in line (\\d+) of \"(.*)\": (.*)$", "severity": 1, "code": 2, "location": 3, "file": 4, "message": 5}},
+            "presentation": { "reveal": "always", "clear": true }
+        },
+        {
+            "label": "Amiga : lancer dans FS-UAE",
+            "type": "shell",
+            "command": "make run",
+            "group": { "kind": "test", "isDefault": true },
+            "problemMatcher": {"owner": "vbcc", "source": "vbcc", "fileLocation": ["relative", "${workspaceFolder}"], "pattern": {"regexp": "^(warning|error) (\\d+) in line (\\d+) of \"(.*)\": (.*)$", "severity": 1, "code": 2, "location": 3, "file": 4, "message": 5}},
+            "presentation": { "reveal": "always", "clear": true }
+        },
+        {
+            "label": "Amiga : lancer sur la copie de la THEA1200",
+            "type": "shell",
+            "command": "make run-thea",
+            "group": "test",
+            "problemMatcher": {"owner": "vbcc", "source": "vbcc", "fileLocation": ["relative", "${workspaceFolder}"], "pattern": {"regexp": "^(warning|error) (\\d+) in line (\\d+) of \"(.*)\": (.*)$", "severity": 1, "code": 2, "location": 3, "file": 4, "message": 5}},
+            "presentation": { "reveal": "always", "clear": true }
+        },
+        {
+            "label": "Amiga : nettoyer",
+            "type": "shell",
+            "command": "make clean",
+            "problemMatcher": []
+        }
+    ]
+}

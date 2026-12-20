@@ -1,0 +1,1 @@
+Ressources d’origine reprises de la version JavaFX (PNG, WAV) : étape 1 et suivantes.

@@ -1,0 +1,22 @@
+{
+    "configurations": [
+        {
+            "name": "Amiga (vbcc + NDK 3.2)",
+            "includePath": [
+                "${workspaceFolder}/src",
+                "${workspaceFolder}/../FanouAGA/include",
+                "${userHome}/amiga/NDK3.2/Include_H",
+                "${userHome}/amiga/vbcc/targets/m68k-amigaos/include"
+            ],
+            "defines": [
+                "_NO_INLINE",
+                "__NOINLINE__",
+                "__reg(x)="
+            ],
+            "compilerPath": "",
+            "cStandard": "c99",
+            "intelliSenseMode": "linux-gcc-x86"
+        }
+    ],
+    "version": 4
+}
