@@ -57,19 +57,25 @@ int decor_communs(void)
     return b_explo && b_scorpion && b_cobra && b_momie && b_objets && b_effets && pal_commune;
 }
 
-int decor_tombeau(const char *id)
+int decor_tombeau(const tombeau_def *t)
 {
     char nom[48];
-    UWORD k;
-    sprintf(nom, "data/%s.fai", id);
+    UWORD k, n;
+    sprintf(nom, "data/%s.fai", t->id);
     if (!(base = fa_image_load(nom, FA_MEM_ANY))) return 0;
-    sprintf(nom, "data/%s.fab", id);
+    sprintf(nom, "data/%s.fab", t->id);
     if (!(pieces = fa_bobset_load(nom))) return 0;
-    /* assez de chip pour les silhouettes de MAXOCC blocs, les plus grands */
-    for (k = 0, taille_reserve = 0; k < pieces->count; k++)
-        if (fa_mask_size(&pieces->frames[k]) > taille_reserve) taille_reserve = fa_mask_size(&pieces->frames[k]);
-    taille_reserve *= MAXOCC;
-    reserve = (UBYTE *)fa_alloc_chip(taille_reserve);
+    /* assez de chip pour les silhouettes des blocs de la salle qui en a le plus */
+    for (n = 0, taille_reserve = 0; n < MAXSALLES; n++) {
+        const salle_def *s = t->salle[n];
+        ULONG somme = 0;
+        if (!s) continue;
+        for (k = 0; k < s->ndecor; k++)
+            if (s->decor[k].sorte == P_BLOC && s->decor[k].bob < pieces->count)
+                somme += fa_mask_size(&pieces->frames[s->decor[k].bob]);
+        if (somme > taille_reserve) taille_reserve = somme;
+    }
+    reserve = (UBYTE *)fa_alloc_chip(taille_reserve + 16);
     return reserve != 0;
 }
 

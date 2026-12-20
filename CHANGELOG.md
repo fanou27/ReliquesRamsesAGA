@@ -1,5 +1,25 @@
 # Historique de Les Reliques de Ramsès II (Amiga AGA)
 
+## 0.7.3 (20 décembre 2026) - mettre à jour le jeu dans le carrousel par le câble
+
+- Vérifié sur la THEA1200 : fa_link 1.4 réécrit la disquette DF0: et la THEA garde l'écriture dans le
+  fichier .adf de la clé (Games/).
+- `make adf-thea` : disquette « THEA » (build/ramses-thea.adf) = le jeu + fa_link + le serial.device de
+  ta THEA (sous licence : jamais sur GitHub) ; startup-sequence : le jeu, puis fa_link s'il s'est
+  terminé par **F9**.
+- `make cle-thea` (la première fois) : Games/ReliquesRamses.adf et .cfg sur la clé.
+- `make send-adf` : refait la disquette THEA et réécrit DF0: (le fichier du carrousel) ; seules les
+  pistes changées partent, puis tout est relu et vérifié.
+
+## 0.7.2 (20 décembre 2026) - préparation de la livraison 2
+
+- `make send-adf` : la disquette du jeu écrite par le câble série dans le lecteur DF1: de la THEA1200
+  (FanouAGA 0.7.1, fa_link 1.4).
+- `ramses tombeau=kheops` : choisir le tombeau (data/<id>.avt) ; jusqu'à 80 pièces par salle (une salle
+  mortelle de Khéops a 60 puits), réserve des silhouettes calculée sur la salle qui a le plus de blocs.
+- Les 14 autres tombeaux se convertissent sans erreur (environ 160 Ko chacun) ; Khéops gagné au pilote
+  automatique (77 s de jeu).
+
 ## 0.7.1 (20 décembre 2026) - utiliser les objets sur la THEA1200
 
 - Tir 2 (lire / utiliser) ne marchait pas sur la vraie machine : la manette y est vue comme un joystick, et

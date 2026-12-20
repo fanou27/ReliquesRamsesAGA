@@ -8,7 +8,7 @@
 #define MAXSALLES 48                  /* numéros de salle 1 à 47 */
 #define MAXOBJ    16                  /* objets 1 à 15 */
 #define MAXENT    12
-#define MAXDECOR  48
+#define MAXDECOR  80                  /* une salle mortelle de Khéops : 60 puits */
 #define MAXTEXTES 64
 #define MAXSOL    96
 

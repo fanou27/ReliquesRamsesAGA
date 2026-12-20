@@ -13,7 +13,7 @@
 #define COUL_COMMUN  160
 
 int  decor_communs(void);                    /* avant fa_init() : personnages, objets, effets */
-int  decor_tombeau(const char *id);          /* avant fa_init() : data/<id>.fai et .fab */
+int  decor_tombeau(const tombeau_def *t);    /* avant fa_init() : data/<id>.fai et .fab */
 void decor_palette(ULONG *pal);              /* remplit les couleurs 1 à 239 */
 /* Compose la salle dans le fond (décor commun + pièces), prépare les blocs qui cachent. */
 void decor_composer(fa_bitmap *fond, const salle_def *s);

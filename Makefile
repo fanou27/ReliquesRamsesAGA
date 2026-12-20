@@ -6,6 +6,8 @@
 #   make run      lance le jeu dans FS-UAE (profil A1200)
 #   make run-thea lance le jeu dans la copie de la THEA1200 (../FanouAGA/tools/installer-thea.sh)
 #   make send     envoie le jeu à fa_link sur la THEA1200 par le câble série et le lance
+#   make cle-thea la disquette THEA (jeu + fa_link) dans Games/ de la clé, la première fois
+#   make send-adf met à jour cette disquette par le câble (F9 dans le jeu : fa_link)
 #   make donnees  reconvertit le tombeau depuis ../RamsesJFX (tools/tombeau.py) et refait le son
 #   make auto     ADF d'essai : le pilote automatique joue la solution (build/auto.adf)
 #   make musique  refait seulement la musique et les bruitages (tools/musique.py)
@@ -77,6 +79,33 @@ send: all
 	python3 $(FANOUAGA)/tools/fa_send.py --port $(FA_PORT) --fichier build/ramses=RAM:ramses/ramses \
 	  $(foreach f,$(wildcard $(DONNEES)),--fichier $(f)=RAM:ramses/$(f)) --lancer RAM:ramses ramses
 
+# Disquette « THEA » : le jeu + fa_link (et le serial.device de TA THEA1200, sous licence : cette
+# disquette ne part jamais sur GitHub). Startup-sequence : le jeu ; s'il se termine par F9, fa_link.
+# Elle se met une fois sur la clé (make cle-thea), puis se met à jour par le câble :
+#   carrousel -> ReliquesRamses -> F9 dans le jeu -> make send-adf (réécrit la disquette DF0:,
+#   c'est-à-dire le fichier Games/ReliquesRamses.adf) -> relancer depuis le carrousel.
+THEA_ADF = build/ramses-thea.adf
+adf-thea: adf
+	$(MAKE) -C $(FANOUAGA) build/fa_link build/serial.device
+	cp build/ramses.adf $(THEA_ADF)
+	printf 'ramses\nIf WARN\n  fa_link\nEndIf\n' > build/thea-startup
+	xdftool $(THEA_ADF) delete s/startup-sequence + write build/thea-startup s/startup-sequence \
+		+ write $(FANOUAGA)/build/fa_link fa_link + makedir devs + write $(FANOUAGA)/build/serial.device devs/serial.device
+	@xdftool $(THEA_ADF) info | tail -1
+
+FA_UNITE ?= 0
+send-adf: adf-thea
+	python3 $(FANOUAGA)/tools/fa_send.py --port $(FA_PORT) --adf $(THEA_ADF) --unite $(FA_UNITE)
+
+# La première fois : la disquette THEA et sa configuration (port série) dans Games/ de la clé.
+CLE ?= $(firstword $(wildcard /media/$(USER)/*))
+cle-thea: adf-thea
+	@test -n "$(CLE)" -a -d "$(CLE)/Games" || { echo "Clé THEA1200 introuvable : make cle-thea CLE=/media/..."; exit 1; }
+	cp $(THEA_ADF) "$(CLE)/Games/ReliquesRamses.adf"
+	cp $(FANOUAGA)/tools/thea-serie.cfg "$(CLE)/Games/ReliquesRamses.cfg"
+	@if command -v gio >/dev/null; then gio mount -u "$(CLE)" 2>/dev/null || true; fi
+	@echo "Games/ReliquesRamses.adf et .cfg en place ; clé démontée."
+
 # Les tombeaux convertis depuis la version PC (il faut le dépôt RamsesJFX à côté) :
 # personnages, objets, effets et panneau (--communs), puis chaque tombeau (.fai, .fab, .avt).
 donnees:
@@ -102,4 +131,4 @@ clean:
 
 FORCE:
 
-.PHONY: all adf auto run run-thea send donnees musique dist clean FORCE
+.PHONY: adf-thea cle-thea send-adf all adf auto run run-thea send donnees musique dist clean FORCE

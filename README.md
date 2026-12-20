@@ -6,7 +6,7 @@ donc aussi la THEA1200 et FS-UAE. Écran 320 × 256 en 256 couleurs, 15 tombeaux
 
 (c) 2026 ALONSO Stéphane [Fanou] - dépôt privé, tous droits réservés.
 
-Version actuelle : **0.7.1** (étape 6, le tombeau de Ramsès jouable de bout en bout). Historique : [`CHANGELOG.md`](CHANGELOG.md).
+Version actuelle : **0.7.3** (étape 6, le tombeau de Ramsès jouable de bout en bout). Historique : [`CHANGELOG.md`](CHANGELOG.md).
 Conception complète : `doc/` et le document « API matérielle AGA en C – conception ».
 
 ## Les dossiers voisins
@@ -31,6 +31,8 @@ make send     # sur la vraie THEA1200 par le câble série (fa_link)
 make run-thea # dans la copie de la THEA1200 (installer d'abord ../FanouAGA/tools/installer-thea.sh)
 make donnees  # reconvertit le tombeau depuis ../RamsesJFX (il faut python3-pil et python3-numpy)
 make auto     # disquette d'essai : le pilote automatique joue la solution (build/auto.adf)
+make cle-thea # la première fois : Games/ReliquesRamses.adf (jeu + fa_link) et .cfg sur la clé
+make send-adf # ensuite : F9 dans le jeu, puis la disquette du carrousel est réécrite par le câble
 make dist     # archives de la Release
 ./publier-github.sh
 ```

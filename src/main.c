@@ -13,7 +13,8 @@
  *   Tir 1 (rouge, Espace) = prendre / poser, Tir 2 (bleu, Entrée, Alt, E, U ou L) = lire /
  *   utiliser, jaune, Tab ou C = changer d'objet en main. Joystick à un bouton (0.7.1) :
  *   appui court = Tir 1, une demi-seconde = Tir 2, plus d'une seconde = changer.
- *   Play ou P = pause, M = musique coupée/remise, Échap = quitter.
+ *   Play ou P = pause, M = musique coupée/remise, Échap = quitter,
+ *   F9 = quitter vers fa_link (disquette « THEA » : make adf-thea, puis make send-adf).
  */
 #include <stdio.h>
 #include <string.h>
@@ -25,7 +26,7 @@
 #include "decor.h"
 #include "pilote.h"
 
-#define VERSION_JEU "0.7.1"
+#define VERSION_JEU "0.7.3"
 #define KEY_TAB    0x42
 #define KEY_P      0x19
 #define KEY_M      0x37
@@ -37,6 +38,7 @@
 #define KEY_U      0x16
 #define KEY_L      0x28
 #define KEY_C      0x33
+#define KEY_F9     0x58
 
 static tombeau_def tombeau;
 static aventure av;
@@ -213,6 +215,8 @@ static void evenements(UWORD ev)
 /* ------------------------------------------------------------------ programme */
 int main(int argc, char **argv)
 {
+    static char fichier_avt[48] = "data/ramses.avt";
+    int transfert = 0;
     int i, t = 0, pause = 0, salle_vue = -1, immortel = 0, etape_notee = -1;
     UWORD avant;
     LONG seconde = -1;
@@ -222,6 +226,7 @@ int main(int argc, char **argv)
         if (!strcmp(argv[i], "auto")) auto_pilote = 1;
         else if (!strcmp(argv[i], "immortel")) immortel = 1;
         else if (!strcmp(argv[i], "turbo")) turbo = 1;
+        else if (!strncmp(argv[i], "tombeau=", 8)) sprintf(fichier_avt, "data/%.30s.avt", argv[i] + 8);
     }
     printf("Les Reliques de Ramses II - Amiga AGA %s (FanouAGA %s)\n", VERSION_JEU, FA_VERSION);
     if (fa_wb_close()) printf("Workbench ferme.\n");
@@ -231,7 +236,7 @@ int main(int argc, char **argv)
         fa_quit();
         return 20;
     }
-    if (!donnees_charger(&tombeau, "data/ramses.avt") || !decor_communs() || !decor_tombeau(tombeau.id)) {
+    if (!donnees_charger(&tombeau, fichier_avt) || !decor_communs() || !decor_tombeau(&tombeau)) {
         printf("Donnees du tombeau incompletes (data/).\n");
         fa_quit();
         return 20;
@@ -275,6 +280,7 @@ nouvelle:
     images = 0;
 
     while (!fa_key_pressed(FA_KEY_ESC)) {
+        if (fa_key_pressed(KEY_F9)) { transfert = 1; break; }   /* disquette THEA : vers fa_link */
         UWORD pad = fa_pad_read(1), nouveau = (UWORD)(pad & ~avant);
         int dx = 0, dy = 0, tir1, tir2, tenu1, tenu2, changer, n;
         ULONG maintenant;
@@ -408,6 +414,7 @@ nouvelle:
     fa_pal_fade_out(25);
     fa_quit();
     printf("Retour au systeme.\n");
+    if (transfert) { printf("F9 : mode transfert (fa_link).\n"); return 5; }   /* WARN : la startup-sequence lance fa_link */
     if (auto_pilote) {
         FILE *f = fopen("ramses.log", "w");
         if (f) { fputs(journal, f); fclose(f); }
