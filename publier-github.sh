@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =====================================================================================
-#  Les Reliques de Ramsès II (Amiga AGA) - publication sur GitHub (dépôt PRIVÉ fanou27/ReliquesRamsesAGA) et Release de la version.
+#  Les Reliques de Ramsès II (Amiga AGA) - publication sur GitHub (dépôt PUBLIC fanou27/ReliquesRamsesAGA) et Release de la version.
 #  (c) 2026 ALONSO Stéphane [Fanou]
 #
 #  À lancer depuis le dossier du projet :   ./publier-github.sh
@@ -9,7 +9,7 @@
 #   1. vérifie gh (connecté avec le compte fanou27) ; la première fois, crée le dépôt Git local
 #      (git init, premier commit, tag de la version) ;
 #   2. vérifie que le dépôt local est propre, sur main, et que le tag vX.Y.Z (fichier VERSION) existe ;
-#   3. crée le dépôt fanou27/ReliquesRamsesAGA sur GitHub s'il n'existe pas (PRIVÉ) ;
+#   3. crée le dépôt fanou27/ReliquesRamsesAGA sur GitHub s'il n'existe pas (PUBLIC) ;
 #   4. ajoute ou corrige la distante « origin », récupère ce qui a été modifié sur le site et le fusionne ;
 #   5. pousse main et tous les tags ;
 #   6. fabrique les fichiers de la Release (make dist) et crée ou met à jour la Release vX.Y.Z,
@@ -20,7 +20,7 @@ set -euo pipefail
 
 PROPRIETAIRE="${PROPRIETAIRE:-fanou27}"
 NOM_DEPOT="${NOM_DEPOT:-ReliquesRamsesAGA}"
-VISIBILITE="private"                      # public ou private
+VISIBILITE="public"                      # public ou private
 DESCRIPTION="Les Reliques de Ramsès II, version Amiga 1200 AGA (FanouAGA) - (c) ALONSO Stéphane [Fanou]"
 TITRE="Les Reliques de Ramsès II (Amiga AGA)"
 DEPOT="$PROPRIETAIRE/$NOM_DEPOT"
@@ -75,7 +75,7 @@ if gh repo view "$DEPOT" >/dev/null 2>&1; then
     echo "   existe déjà ($VIS)"
     if [ "$VISIBILITE" = private ] && [ "$VIS" != private ]; then
         stop "le dépôt $DEPOT devrait être privé et il est $VIS : je n'y pousse rien." \
-             "gh repo edit $DEPOT --visibility private --accept-visibility-change-consequences"
+             "gh repo edit $DEPOT --visibility private"
     fi
 else
     gh repo create "$DEPOT" --"$VISIBILITE" --description "$DESCRIPTION" >/dev/null
