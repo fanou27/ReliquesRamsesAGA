@@ -1,5 +1,28 @@
 # Historique de Les Reliques de Ramsès II (Amiga AGA)
 
+## 1.0.0 (21 décembre 2026) - livraison 2 : la version complète, dépôt public
+
+- **Licence MIT** pour tout le jeu (code, graphismes, musique, textes), comme FanouAGA.
+- **Les 15 tombeaux** (410 salles) : `make donnees` les convertit tous (tools/tombeau.py), avec la liste
+  `data/tombeaux.txt` (ordre de la version PC). Chacun joué de bout en bout au pilote automatique dans
+  FS-UAE (A1200, 2 Mo de chip) : 14 victoires sans perdre la partie ; Séthi Ier gagné en mode
+  `immortel` (son scorpion, 1,45 fois plus rapide, piège le pilote, pas le joueur).
+- **Une musique par tombeau** : `tools/musique.py` lit le thème de chaque JSON (phrases, bourdon,
+  transposition, tempo) -> `data/<id>.mod` ; mêmes instruments ; la tension commence à la moitié du
+  morceau.
+- **Écran titre** : la liste des pyramides et leur durée, haut/bas pour choisir, Tir pour jouer, Échap pour
+  quitter ; un autre tombeau = le jeu rend la main au système, charge le tombeau, la reprend (FanouAGA
+  0.8.0). Échap en jeu ou la fin de partie ramène au titre.
+- **Paquet WHDLoad** `dist/ReliquesRamsesII_AGA.lha` (`make whdload`, `make cle-whdload`) : slave
+  `whdload/ReliquesRamses.asm` (Kickstart 3.1 émulé par kick31.s de WHDLoad, puis le jeu depuis le dossier
+  `jeu`), archive LhA compressée (-lh5-, 40 % de la taille) écrite par `tools/lha.py` et relue par lha. Essayé sous WHDLoad 19 dans FS-UAE (Kickstart 40.068 et
+  son .RTB) : titre, changement de tombeau, partie, Échap jusqu'au Shell.
+- La disquette (`make adf`, `make adf-thea`) garde seulement Ramsès : pas de titre, Tir rejoue.
+- Journal du pilote agrandi (16 Ko) ; `make send` n'envoie que Ramsès.
+- Par le câble, fa_link lancé depuis le carrousel : `make send-adf` réécrit `Games/ReliquesRamses.adf`
+  dans DF1: (`FA_UNITE=0` après F9 dans le jeu) ; `make send-games` dépose le paquet WHDLoad dans Games/
+  (disque `GAMES:`, environ 25 min pour 3,5 Mo).
+
 ## 0.7.3 (20 décembre 2026) - mettre à jour le jeu dans le carrousel par le câble
 
 - Vérifié sur la THEA1200 : fa_link 1.4 réécrit la disquette DF0: et la THEA garde l'écriture dans le

@@ -1,0 +1,4 @@
+	IFND	GETFILE_LVO_I
+GETFILE_LVO_I	SET	1
+	INCLUDE	lvo/getfile_lib.i
+	ENDC

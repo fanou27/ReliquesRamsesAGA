@@ -1,0 +1,4 @@
+	IFND	CLICKTAB_LVO_I
+CLICKTAB_LVO_I	SET	1
+	INCLUDE	lvo/clicktab_lib.i
+	ENDC

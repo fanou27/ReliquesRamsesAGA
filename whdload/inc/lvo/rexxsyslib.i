@@ -1,0 +1,4 @@
+	IFND	REXXSYSLIB_LVO_I
+REXXSYSLIB_LVO_I	SET	1
+	INCLUDE	lvo/rexxsyslib_lib.i
+	ENDC

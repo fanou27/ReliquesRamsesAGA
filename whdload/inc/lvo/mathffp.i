@@ -1,0 +1,4 @@
+	IFND	MATHFFP_LVO_I
+MATHFFP_LVO_I	SET	1
+	INCLUDE	lvo/mathffp_lib.i
+	ENDC

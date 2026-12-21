@@ -1,0 +1,4 @@
+	IFND	DISK_LVO_I
+DISK_LVO_I	SET	1
+	INCLUDE	lvo/disk_lib.i
+	ENDC

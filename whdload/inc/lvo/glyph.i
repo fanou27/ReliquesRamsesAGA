@@ -1,0 +1,4 @@
+	IFND	GLYPH_LVO_I
+GLYPH_LVO_I	SET	1
+	INCLUDE	lvo/glyph_lib.i
+	ENDC

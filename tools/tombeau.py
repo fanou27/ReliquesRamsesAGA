@@ -518,7 +518,7 @@ def tombeau(jfx, tid, sortie):
     with open(os.path.join(sortie, tid + ".avt"), "wb") as f:
         f.write(o)
     print(f"{tid} : {len(salles)} salles, {len(frames)} pièces ({octets} octets), logique {len(o)} octets")
-    return pal
+    return (tid, py.get("nom", tid), int(py.get("temps", 1800)))
 
 
 def main():
@@ -533,8 +533,12 @@ def main():
         with open(os.path.join(ress(a.jfx), "data", "ramses.json"), encoding="utf-8") as f:
             glyphe = json.load(f).get("glyphes", {}).get("oiseau")
         communs(a.jfx, a.sortie, glyphe)
-    for t in a.tombeaux:
-        tombeau(a.jfx, t, a.sortie)
+    liste = [tombeau(a.jfx, t, a.sortie) for t in a.tombeaux]
+    if len(liste) > 1:                       # la liste de l'écran titre : id|nom|durée (s), en UTF-8
+        with open(os.path.join(a.sortie, "tombeaux.txt"), "w", encoding="utf-8") as f:
+            for tid, nom, temps in liste:
+                f.write(f"{tid}|{nom}|{temps}\n")
+        print(f"tombeaux.txt : {len(liste)} tombeaux")
 
 
 if __name__ == "__main__":

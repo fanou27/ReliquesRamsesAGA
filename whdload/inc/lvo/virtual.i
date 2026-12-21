@@ -1,0 +1,4 @@
+	IFND	VIRTUAL_LVO_I
+VIRTUAL_LVO_I	SET	1
+	INCLUDE	lvo/virtual_lib.i
+	ENDC

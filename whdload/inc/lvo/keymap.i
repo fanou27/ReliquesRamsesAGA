@@ -1,0 +1,4 @@
+	IFND	KEYMAP_LVO_I
+KEYMAP_LVO_I	SET	1
+	INCLUDE	lvo/keymap_lib.i
+	ENDC

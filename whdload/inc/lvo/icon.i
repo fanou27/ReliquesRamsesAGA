@@ -1,0 +1,4 @@
+	IFND	ICON_LVO_I
+ICON_LVO_I	SET	1
+	INCLUDE	lvo/icon_lib.i
+	ENDC

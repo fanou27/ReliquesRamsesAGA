@@ -1,0 +1,4 @@
+	IFND	AREXX_LVO_I
+AREXX_LVO_I	SET	1
+	INCLUDE	lvo/arexx_lib.i
+	ENDC

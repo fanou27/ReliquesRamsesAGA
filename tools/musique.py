@@ -75,11 +75,19 @@ def samples():
     ]
 
 
+_SAMPLES = None
+
+
 def composer(musique):
-    notes = " ".join(musique["phrases"]).split()
-    bourdon = musique["bourdon"]
+    global _SAMPLES
+    tr = int(musique.get("transposition", 0))
+    notes = [n if n == "-" else transpose(n, tr) for n in " ".join(musique["phrases"]).split()]
+    bourdon = [transpose(b, tr) for b in musique["bourdon"]]
+    tempo = max(40, min(250, round(94 * float(musique.get("tempo", 1)))))
     m = Module("Reliques de Ramses II")
-    OUD, QAN, NEY, DOUM, TEK, RIQ = (m.sample(s) for s in samples())
+    if _SAMPLES is None:                        # les mêmes instruments pour les 15 tombeaux
+        _SAMPLES = samples()
+    OUD, QAN, NEY, DOUM, TEK, RIQ = (m.sample(s) for s in _SAMPLES)
     n = len(notes)                              # 96 croches = 192 lignes = 3 patterns
     npat = (2 * n + 63) // 64
     calme = [m.pattern() for _ in range(npat)]
@@ -132,7 +140,7 @@ def composer(musique):
 
     for pats, depart in ((calme, 0), (tension, npat)):
         for pat in pats:
-            pat.effet(0, 3, 0xF, 94)                                   # tempo 94 (une ligne = 0,16 s)
+            pat.effet(0, 3, 0xF, tempo)                                # tempo 94 x celui du tombeau
         pats[-1].effet(63, 1, 0xB, depart)                             # boucle sur l'ambiance
     m.order = list(range(2 * npat))
     return m, npat
@@ -161,13 +169,26 @@ def bruitages():
 
 
 def main():
-    src = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ICI, "ramses_musique.json")
-    musique = json.load(open(src))
+    """python3 tools/musique.py [--jfx ../RamsesJFX] [tombeau...]   (par défaut : ramses, avec
+    tools/ramses_musique.json) -> data/<tombeau>.mod, data/sons.fsb, src/sons.h.
+    Chaque module : l'ambiance calme en position 0, la tension juste après (le jeu la trouve à la
+    moitié de la longueur du morceau)."""
+    args = sys.argv[1:]
+    jfx = os.path.join(ICI, "..", "..", "RamsesJFX")
+    if args[:1] == ["--jfx"]:
+        jfx, args = args[1], args[2:]
     os.makedirs("data", exist_ok=True)
-    m, npat = composer(musique)
-    taille = m.write("data/ramses.mod")
-    print(f"data/ramses.mod : {taille} octets ({len(m.samples)} samples, {len(m.patterns)} patterns ;"
-          f" calme en position 0, tension en position {npat})")
+    npat = 0
+    for t in (args or ["ramses"]):
+        src = os.path.join(jfx, "src", "main", "resources", "assets", "data", t + ".json")
+        if os.path.isfile(src):
+            musique = json.load(open(src, encoding="utf-8"))["musique"]
+        else:
+            musique = json.load(open(os.path.join(ICI, "ramses_musique.json")))
+        m, n = composer(musique)
+        npat = npat or n
+        taille = m.write(f"data/{t}.mod")
+        print(f"data/{t}.mod : {taille} octets ({len(m.patterns)} patterns ; tension en position {n})")
     sons = bruitages()
     taille = ecrire_banque("data/sons.fsb", [(d, t, v) for _, d, t, v in sons])
     print(f"data/sons.fsb : {taille} octets ({len(sons)} bruitages)")
@@ -176,7 +197,8 @@ def main():
         f.write("#ifndef SONS_H\n#define SONS_H\n\n")
         for i, (nom, *_rest) in enumerate(sons):
             f.write(f"#define SON_{nom:<11} {i}\n")
-        f.write(f"#define NSONS {len(sons)}\n\n#define MUSIQUE_CALME   0\n#define MUSIQUE_TENSION {npat}\n\n#endif\n")
+        f.write("#define NSONS " + str(len(sons)) + "\n\n#define MUSIQUE_CALME   0\n"
+                "/* la tension commence à la moitié du morceau (elle dépend du tombeau) */\n\n#endif\n")
     print("src/sons.h")
 
 

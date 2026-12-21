@@ -1,0 +1,4 @@
+	IFND	BEVEL_LVO_I
+BEVEL_LVO_I	SET	1
+	INCLUDE	lvo/bevel_lib.i
+	ENDC

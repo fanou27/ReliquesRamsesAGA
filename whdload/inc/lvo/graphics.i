@@ -1,0 +1,4 @@
+	IFND	GRAPHICS_LVO_I
+GRAPHICS_LVO_I	SET	1
+	INCLUDE	lvo/graphics_lib.i
+	ENDC

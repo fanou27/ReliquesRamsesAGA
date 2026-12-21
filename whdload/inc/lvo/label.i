@@ -1,0 +1,4 @@
+	IFND	LABEL_LVO_I
+LABEL_LVO_I	SET	1
+	INCLUDE	lvo/label_lib.i
+	ENDC

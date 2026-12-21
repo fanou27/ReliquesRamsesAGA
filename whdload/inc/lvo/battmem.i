@@ -1,0 +1,4 @@
+	IFND	BATTMEM_LVO_I
+BATTMEM_LVO_I	SET	1
+	INCLUDE	lvo/battmem_lib.i
+	ENDC

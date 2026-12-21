@@ -1,0 +1,4 @@
+	IFND	AMIGAGUIDE_LVO_I
+AMIGAGUIDE_LVO_I	SET	1
+	INCLUDE	lvo/amigaguide_lib.i
+	ENDC

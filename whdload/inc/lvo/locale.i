@@ -1,0 +1,4 @@
+	IFND	LOCALE_LVO_I
+LOCALE_LVO_I	SET	1
+	INCLUDE	lvo/locale_lib.i
+	ENDC

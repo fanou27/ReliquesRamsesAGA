@@ -1,0 +1,4 @@
+	IFND	CHECKBOX_LVO_I
+CHECKBOX_LVO_I	SET	1
+	INCLUDE	lvo/checkbox_lib.i
+	ENDC

@@ -1,0 +1,4 @@
+	IFND	POTGO_LVO_I
+POTGO_LVO_I	SET	1
+	INCLUDE	lvo/potgo_lib.i
+	ENDC

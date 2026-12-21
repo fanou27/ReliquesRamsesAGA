@@ -20,6 +20,6 @@
 #define NSONS 15
 
 #define MUSIQUE_CALME   0
-#define MUSIQUE_TENSION 3
+/* la tension commence à la moitié du morceau (elle dépend du tombeau) */
 
 #endif

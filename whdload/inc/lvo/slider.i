@@ -1,0 +1,4 @@
+	IFND	SLIDER_LVO_I
+SLIDER_LVO_I	SET	1
+	INCLUDE	lvo/slider_lib.i
+	ENDC

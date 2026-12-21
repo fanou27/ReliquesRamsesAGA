@@ -1,0 +1,4 @@
+	IFND	SCROLLER_LVO_I
+SCROLLER_LVO_I	SET	1
+	INCLUDE	lvo/scroller_lib.i
+	ENDC

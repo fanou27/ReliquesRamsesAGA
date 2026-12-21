@@ -1,0 +1,4 @@
+	IFND	GADTOOLS_LVO_I
+GADTOOLS_LVO_I	SET	1
+	INCLUDE	lvo/gadtools_lib.i
+	ENDC

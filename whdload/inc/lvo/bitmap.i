@@ -1,0 +1,4 @@
+	IFND	BITMAP_LVO_I
+BITMAP_LVO_I	SET	1
+	INCLUDE	lvo/bitmap_lib.i
+	ENDC

@@ -1,0 +1,4 @@
+	IFND	DTCLASS_LVO_I
+DTCLASS_LVO_I	SET	1
+	INCLUDE	lvo/dtclass_lib.i
+	ENDC

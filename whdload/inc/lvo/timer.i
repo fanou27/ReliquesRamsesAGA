@@ -1,0 +1,4 @@
+	IFND	TIMER_LVO_I
+TIMER_LVO_I	SET	1
+	INCLUDE	lvo/timer_lib.i
+	ENDC

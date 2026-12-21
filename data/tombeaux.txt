@@ -1,0 +1,15 @@
+ramses|Pyramide de Ramsès II|1800
+kheops|Pyramide de Khéops|2400
+toutankhamon|Tombeau de Toutânkhamon|2700
+khephren|Pyramide de Khéphren|2400
+mykerinos|Pyramide de Mykérinos|2400
+djeser|Pyramide de Djéser|2400
+snefrou|Pyramide de Snéfrou|2520
+hatchepsout|Tombeau d'Hatchepsout|2520
+thoutmosis|Tombeau de Thoutmôsis III|2520
+amenhotep|Tombeau d'Amenhotep III|2580
+akhenaton|Tombeau d'Akhenaton|2580
+nefertiti|Tombeau de Néfertiti|2640
+sethi|Tombeau de Séthi Ier|2640
+nefertari|Tombeau de Néfertari|2700
+cleopatre|Tombeau de Cléopâtre|2700

@@ -1,0 +1,4 @@
+	IFND	REALTIME_LVO_I
+REALTIME_LVO_I	SET	1
+	INCLUDE	lvo/realtime_lib.i
+	ENDC

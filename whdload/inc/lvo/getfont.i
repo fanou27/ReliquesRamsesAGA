@@ -1,0 +1,4 @@
+	IFND	GETFONT_LVO_I
+GETFONT_LVO_I	SET	1
+	INCLUDE	lvo/getfont_lib.i
+	ENDC

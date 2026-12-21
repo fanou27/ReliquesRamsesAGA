@@ -1,6 +1,6 @@
 /*
  * Les Reliques de Ramsès II - version Amiga 1200 AGA (FanouAGA).
- * (c) 2026 ALONSO Stéphane [Fanou] - tous droits réservés.
+ * (c) 2026 ALONSO Stéphane [Fanou] - licence MIT (fichier LICENSE).
  *
  * Étape 6 : le jeu complet, tombeau de Ramsès II (livraison 1).
  *   donnees.c  le tombeau (data/ramses.avt : salles, objets, textes, solution)
@@ -18,6 +18,7 @@
  */
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 #include "fanouaga.h"
 #include "panneau.h"
 #include "sons.h"
@@ -26,7 +27,7 @@
 #include "decor.h"
 #include "pilote.h"
 
-#define VERSION_JEU "0.7.3"
+#define VERSION_JEU "1.0.0"
 #define KEY_TAB    0x42
 #define KEY_P      0x19
 #define KEY_M      0x37
@@ -46,12 +47,12 @@ static fa_bitmap *fond;
 static ULONG pal[256], pal_aff[256];
 static fa_module *musique;
 static fa_sonbank *sons;
-static int ambiance = -1, muet, auto_pilote, turbo;
+static int ambiance = -1, muet, auto_pilote, turbo, tension = 3;
 static UBYTE or_vif, blanc_casse;
 static const fa_font *grande;
 
 /* journal du pilote : gardé en mémoire, écrit dans ramses.log après fa_quit() */
-static char journal[4096];
+static char journal[16384];
 static void noter(const char *t)
 {
     size_t l = strlen(journal);
@@ -68,7 +69,7 @@ static void jouer_ambiance(int a)
 }
 
 /* ------------------------------------------------------------------ palette : noir, torche, mort */
-enum { L_NORMALE, L_TORCHE, L_NOIR, L_ROUGE };
+enum { L_NORMALE, L_TORCHE, L_NOIR, L_ROUGE, L_TITRE };
 static int lumiere = -1;
 
 static void eclairer(int l)
@@ -82,6 +83,7 @@ static void eclairer(int l)
         switch (l) {
         case L_TORCHE: r = r * 150 >> 8; v = v * 120 >> 8; b = b * 90 >> 8; break;    /* halo orangé */
         case L_NOIR:   r = r * 26 >> 8; v = v * 22 >> 8; b = b * 20 >> 8; break;
+        case L_TITRE:  r = r * 70 >> 8; v = v * 64 >> 8; b = b * 60 >> 8; break;
         case L_ROUGE:  r = (r * 166 + 160 * 90) >> 8; v = (v * 166 + 20 * 90) >> 8; b = (b * 166 + 10 * 90) >> 8; break;
         default: break;
         }
@@ -205,61 +207,24 @@ static void evenements(UWORD ev)
         son(SON_MORT, 0);
         if (av.etat == E_SALLE_MORTELLE && (av.salle->flags & S_EBOULEMENT)) son(SON_EBOULEMENT, 0);
     }
-    if (ev & EV_RELIQUE) { son(SON_RELIQUE, 0); jouer_ambiance(MUSIQUE_TENSION); }
+    if (ev & EV_RELIQUE) { son(SON_RELIQUE, 0); jouer_ambiance(tension); }
     if (ev & EV_VICTOIRE) son(SON_VICTOIRE, 0);
     if (ev & EV_PERDU) son(SON_MORT, 0);
     if (ev & EV_INV) panneau_inv();
     if (ev & EV_VIES) panneau_vies((UWORD)(av.vies > 0 ? av.vies : 0));
 }
 
-/* ------------------------------------------------------------------ programme */
-int main(int argc, char **argv)
+/* ------------------------------------------------------------------ une partie */
+enum { J_FIN, J_TRANSFERT, J_REJOUER };
+
+static int jouer(void)
 {
-    static char fichier_avt[48] = "data/ramses.avt";
-    int transfert = 0;
-    int i, t = 0, pause = 0, salle_vue = -1, immortel = 0, etape_notee = -1;
+    int transfert = 0, rejouer = 0;
+    int i, t = 0, pause = 0, salle_vue = -1, etape_notee = -1;
     UWORD avant;
     LONG seconde = -1;
     ULONG derniere, debut_partie = 0, images = 0;
 
-    for (i = 1; i < argc; i++) {
-        if (!strcmp(argv[i], "auto")) auto_pilote = 1;
-        else if (!strcmp(argv[i], "immortel")) immortel = 1;
-        else if (!strcmp(argv[i], "turbo")) turbo = 1;
-        else if (!strncmp(argv[i], "tombeau=", 8)) sprintf(fichier_avt, "data/%.30s.avt", argv[i] + 8);
-    }
-    printf("Les Reliques de Ramses II - Amiga AGA %s (FanouAGA %s)\n", VERSION_JEU, FA_VERSION);
-    if (fa_wb_close()) printf("Workbench ferme.\n");
-
-    if (!fa_screen_open(320, 256, 8) || !(fond = fa_bitmap_alloc())) {
-        printf("Pas assez de memoire chip pour l'ecran (%lu octets libres).\n", fa_chip_free());
-        fa_quit();
-        return 20;
-    }
-    if (!donnees_charger(&tombeau, fichier_avt) || !decor_communs() || !decor_tombeau(&tombeau)) {
-        printf("Donnees du tombeau incompletes (data/).\n");
-        fa_quit();
-        return 20;
-    }
-    if (!panneau_charger()) { printf("Panneau incomplet (data/panneau.fai, hud.fah, polices).\n"); fa_quit(); return 20; }
-    grande = fa_font_load("data/police.faf");
-    musique = fa_mod_load("data/ramses.mod");
-    sons = fa_sons_load("data/sons.fsb");
-    if (!musique || !sons) printf("Son incomplet (data/ramses.mod, data/sons.fsb) : on joue sans.\n");
-    decor_palette(pal);
-    panneau_palette(pal);
-    or_vif = proche(0xF0C860);
-    blanc_casse = proche(0xF4E8C8);
-    printf("%s : %u salles, %u objets. Memoire : %lu octets, chip libre : %lu octets.\n",
-           tombeau.nom, tombeau.nsalles, tombeau.nobjets, fa_mem_used(), fa_chip_free());
-
-    av_init(&av, &tombeau);
-    av.immortel = immortel;
-    if (!fa_init(FA_NEED_AGA)) { fa_quit(); return 20; }
-    fa_audio_init();
-    fa_mod_volume(56);
-
-nouvelle:
     av_nouvelle(&av);
     if (auto_pilote) pilote_init(&av);
     fa_pal_level(0);
@@ -396,14 +361,14 @@ nouvelle:
             { extern ULONG pilote_recherches, pilote_trames;
               sprintf(l, "pilote : %lu recherches de chemin, %lu trames", pilote_recherches, pilote_trames); noter(l); }
             fa_wait_frames(gagne ? 25 : 75);
-            if (ecran_fin(gagne)) goto nouvelle;
+            rejouer = ecran_fin(gagne);
             break;
         }
         eclairer(lumiere_voulue());
         if (av.chrono / 50 != seconde) {
             seconde = av.chrono / 50;
             panneau_chrono((UWORD)((av.chrono + 49) / 50));
-            if (av.chrono < 300L * 50) jouer_ambiance(MUSIQUE_TENSION);
+            if (av.chrono < 300L * 50) jouer_ambiance(tension);
         }
         decor_dessiner(b, t, fond, &av);
         fa_blit_wait();
@@ -411,14 +376,180 @@ nouvelle:
         images++;
         t ^= 1;
     }
+    return transfert ? J_TRANSFERT : rejouer ? J_REJOUER : J_FIN;
+}
+
+/* ------------------------------------------------------------------ la liste des tombeaux */
+#define MAXT 16
+static int ntomb;
+static char t_id[MAXT][16], t_nom[MAXT][48];
+static UWORD t_temps[MAXT];
+
+/* data/tombeaux.txt (id|nom|durée) ; seuls les tombeaux dont le .avt est là (la disquette n'a que Ramsès) */
+static void lire_liste(void)
+{
+    FILE *f = fopen("data/tombeaux.txt", "r");
+    char l[128];
+    ntomb = 0;
+    if (!f) return;
+    while (ntomb < MAXT && fgets(l, sizeof l, f)) {
+        char *a = strchr(l, '|'), *b = a ? strchr(a + 1, '|') : 0, nom[40];
+        FILE *g;
+        if (!b) continue;
+        *a = *b = 0;
+        sprintf(nom, "data/%.20s.avt", l);
+        if (!(g = fopen(nom, "rb"))) continue;
+        fclose(g);
+        strncpy(t_id[ntomb], l, 15);
+        strncpy(t_nom[ntomb], a + 1, 47);
+        t_temps[ntomb] = (UWORD)atoi(b + 1);
+        ntomb++;
+    }
+    fclose(f);
+}
+
+/* ------------------------------------------------------------------ l'écran titre */
+static void dessiner_titre(int sel)
+{
+    char l[80];
+    int k, y0 = 38, pas = ntomb > 12 ? 11 : 13;
+    decor_composer(fond, tombeau.salle[tombeau.dep_salle]);
+    fa_blit_wait();
+    centre(fond, grande, 6, "LES RELIQUES DE RAMSÈS II", or_vif);
+    centre(fond, grande, 19, "version Amiga AGA - Fanou 2026", blanc_casse);
+    for (k = 0; k < ntomb; k++) {
+        sprintf(l, k == sel ? "> %s  (%u min) <" : "%s  (%u min)", t_nom[k], (unsigned)(t_temps[k] / 60));
+        centre(fond, grande, (WORD)(y0 + k * pas), l, k == sel ? or_vif : blanc_casse);
+    }
+    panneau_salle(fond, "Choisis ta pyramide", "Haut / bas : choisir    Tir : jouer    Échap : quitter");
+    fa_blit_copy(fa_screen_back(), fond);
+    fa_blit_copy(fa_screen_front(), fond);
+}
+
+/* rend le numéro du tombeau choisi, ou -1 pour quitter */
+static int titre(int sel)
+{
+    UWORD avant = 0xffff;
+    int repete = 0;
+    panneau_cacher();
+    lumiere = -1;
+    eclairer(L_TITRE);
+    dessiner_titre(sel);
+    fa_pal_fade_in(20);
+    fa_key_flush();
+    for (;;) {
+        UWORD pad = fa_pad_read(1), nouveau = (UWORD)(pad & ~avant);
+        int d = 0;
+        fa_wait_vbl();
+        avant = pad;
+        if (fa_key_pressed(FA_KEY_ESC)) { fa_pal_fade_out(20); return -1; }
+        if (fa_key_pressed(FA_KEY_SPACE) || fa_key_pressed(FA_KEY_RETURN) || (nouveau & (FA_PAD_RED | FA_PAD_BLUE))) {
+            son(SON_PORTE, 0);
+            fa_pal_fade_out(20);
+            return sel;
+        }
+        if ((pad & (FA_JOY_UP | FA_JOY_LEFT)) || fa_key_down(FA_KEY_UP) || fa_key_down(FA_KEY_LEFT)) d = -1;
+        if ((pad & (FA_JOY_DOWN | FA_JOY_RIGHT)) || fa_key_down(FA_KEY_DOWN) || fa_key_down(FA_KEY_RIGHT)) d = 1;
+        if (!d) { repete = 0; continue; }
+        if (repete && --repete) continue;          /* tenu : un cran tous les 8 images */
+        repete = repete ? 8 : 18;
+        if (sel + d >= 0 && sel + d < ntomb) { sel += d; son(SON_PAS1, 0); dessiner_titre(sel); }
+    }
+}
+
+/* ------------------------------------------------------------------ programme */
+enum { R_QUITTER, R_CHANGER, R_TRANSFERT, R_ERREUR };
+static int immortel, suivant;
+static char tombeau_voulu[16] = "ramses";
+
+/* Charge un tombeau (le système tourne), prend la machine, titre et parties, rend la machine. */
+static int partie(int direct)
+{
+    char nom[48];
+    int code = R_QUITTER, k, sel = 0;
+    sprintf(nom, "data/%s.avt", tombeau_voulu);
+    for (k = 0; k < ntomb; k++) if (!strcmp(t_id[k], tombeau_voulu)) sel = k;
+    if (fa_wb_close()) printf("Workbench ferme.\n");
+    if (!fa_screen_open(320, 256, 8) || !(fond = fa_bitmap_alloc())) {
+        printf("Pas assez de memoire chip pour l'ecran (%lu octets libres).\n", fa_chip_free());
+        fa_quit();
+        return R_ERREUR;
+    }
+    if (!donnees_charger(&tombeau, nom) || !decor_communs() || !decor_tombeau(&tombeau)) {
+        printf("Donnees du tombeau incompletes (%s).\n", nom);
+        fa_quit();
+        return R_ERREUR;
+    }
+    if (!panneau_charger()) { printf("Panneau incomplet (data/panneau.fai, hud.fah, polices).\n"); fa_quit(); return R_ERREUR; }
+    grande = fa_font_load("data/police.faf");
+    sprintf(nom, "data/%s.mod", tombeau.id);
+    if (!(musique = fa_mod_load(nom))) musique = fa_mod_load("data/ramses.mod");
+    tension = musique && musique->size > 952 ? ((UBYTE *)musique->data)[950] / 2 : 3;   /* longueur du morceau / 2 */
+    sons = fa_sons_load("data/sons.fsb");
+    if (!musique || !sons) printf("Son incomplet (data/*.mod, data/sons.fsb) : on joue sans.\n");
+    memset(pal, 0, sizeof pal);
+    decor_palette(pal);
+    panneau_palette(pal);
+    or_vif = proche(0xF0C860);
+    blanc_casse = proche(0xF4E8C8);
+    printf("%s : %u salles, %u objets. Memoire : %lu octets, chip libre : %lu octets.\n",
+           tombeau.nom, tombeau.nsalles, tombeau.nobjets, fa_mem_used(), fa_chip_free());
+
+    av_init(&av, &tombeau);
+    av.immortel = immortel;
+    if (!fa_init(FA_NEED_AGA)) { fa_quit(); return R_ERREUR; }
+    fa_audio_init();
+    fa_mod_volume(56);
+    fa_pal_level(0);
+    fa_pal_set(pal, 256);
+    fa_screen_show();
+    for (;;) {
+        if (!direct && !auto_pilote && ntomb > 1) {
+            int c = titre(sel);
+            if (c < 0) { code = R_QUITTER; break; }
+            if (c != sel) { suivant = c; code = R_CHANGER; break; }
+        }
+        direct = 0;
+        k = jouer();
+        if (k == J_TRANSFERT) { code = R_TRANSFERT; break; }
+        if (auto_pilote) { code = R_QUITTER; break; }
+        if (ntomb <= 1) {                       /* la disquette : pas de titre, Tir rejoue, Échap quitte */
+            if (k != J_REJOUER) { code = R_QUITTER; break; }
+            direct = 1;
+        }
+        fa_pal_fade_out(20);
+    }
+    fa_mod_stop();
     fa_pal_fade_out(25);
     fa_quit();
+    return code;
+}
+
+int main(int argc, char **argv)
+{
+    int i, r, direct = 0;
+    for (i = 1; i < argc; i++) {
+        if (!strcmp(argv[i], "auto")) auto_pilote = 1;
+        else if (!strcmp(argv[i], "immortel")) immortel = 1;
+        else if (!strcmp(argv[i], "turbo")) turbo = 1;
+        else if (!strncmp(argv[i], "tombeau=", 8)) { strncpy(tombeau_voulu, argv[i] + 8, 15); direct = 1; }
+    }
+    printf("Les Reliques de Ramses II - Amiga AGA %s (FanouAGA %s)\n", VERSION_JEU, FA_VERSION);
+    lire_liste();
+    if (ntomb && !direct) strcpy(tombeau_voulu, t_id[0]);
+    if (auto_pilote) direct = 1;
+    for (;;) {
+        r = partie(direct);
+        if (r != R_CHANGER) break;
+        strcpy(tombeau_voulu, t_id[suivant]);       /* un autre tombeau : on recharge, puis on joue */
+        direct = 1;
+    }
     printf("Retour au systeme.\n");
-    if (transfert) { printf("F9 : mode transfert (fa_link).\n"); return 5; }   /* WARN : la startup-sequence lance fa_link */
     if (auto_pilote) {
         FILE *f = fopen("ramses.log", "w");
         if (f) { fputs(journal, f); fclose(f); }
         fputs(journal, stdout);
     }
-    return 0;
+    if (r == R_TRANSFERT) { printf("F9 : mode transfert (fa_link).\n"); return 5; }   /* WARN : la startup-sequence lance fa_link */
+    return r == R_ERREUR ? 20 : 0;
 }

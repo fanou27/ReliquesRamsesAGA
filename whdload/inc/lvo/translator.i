@@ -1,0 +1,4 @@
+	IFND	TRANSLATOR_LVO_I
+TRANSLATOR_LVO_I	SET	1
+	INCLUDE	lvo/translator_lib.i
+	ENDC

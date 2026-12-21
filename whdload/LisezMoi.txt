@@ -1,0 +1,16 @@
+Les Reliques de Ramsès II - version Amiga 1200 AGA
+(c) 2026 ALONSO Stéphane [Fanou]
+
+Paquet WHDLoad : le carrousel de la THEA1200 le lance comme les autres jeux WHDLoad.
+Sur un Amiga avec WHDLoad : double-clic sur l'icône, ou dans le Shell :
+    cd ReliquesRamsesII
+    WHDLoad ReliquesRamses.slave
+Il faut le Kickstart 3.1 (40.068) d'un A1200 dans DEVS:Kickstarts, avec son fichier .RTB.
+Sans WHDLoad : lancer « ramses » dans le dossier « jeu » (Shell : cd jeu puis ramses).
+
+Commandes : directions = marcher ; Tir 1 (rouge, Espace, appui court) = prendre/poser ;
+Tir 2 (bleu, Entrée, E, appui d'une demi-seconde) = lire/utiliser ;
+jaune, Tab ou C (appui de plus d'une seconde) = changer d'objet en main ;
+P = pause, M = musique, Échap = retour au titre (puis quitter), F10 = quitter WHDLoad.
+
+Musique : ptplayer de Frank Wille (domaine public). Lanceur : kick31.s de WHDLoad (Wepl).

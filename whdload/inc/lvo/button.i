@@ -1,0 +1,4 @@
+	IFND	BUTTON_LVO_I
+BUTTON_LVO_I	SET	1
+	INCLUDE	lvo/button_lib.i
+	ENDC

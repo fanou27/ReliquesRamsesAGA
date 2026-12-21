@@ -1,0 +1,4 @@
+	IFND	EXEC_LVO_I
+EXEC_LVO_I	SET	1
+	INCLUDE	lvo/exec_lib.i
+	ENDC

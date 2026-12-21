@@ -1,0 +1,4 @@
+	IFND	RAMDRIVE_LVO_I
+RAMDRIVE_LVO_I	SET	1
+	INCLUDE	lvo/ramdrive_lib.i
+	ENDC

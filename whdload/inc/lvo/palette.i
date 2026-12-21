@@ -1,0 +1,4 @@
+	IFND	PALETTE_LVO_I
+PALETTE_LVO_I	SET	1
+	INCLUDE	lvo/palette_lib.i
+	ENDC

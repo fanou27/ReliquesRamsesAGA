@@ -1,0 +1,4 @@
+	IFND	SPEEDBAR_LVO_I
+SPEEDBAR_LVO_I	SET	1
+	INCLUDE	lvo/speedbar_lib.i
+	ENDC

@@ -1,0 +1,4 @@
+	IFND	INTEGER_LVO_I
+INTEGER_LVO_I	SET	1
+	INCLUDE	lvo/integer_lib.i
+	ENDC

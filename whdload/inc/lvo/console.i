@@ -1,0 +1,4 @@
+	IFND	CONSOLE_LVO_I
+CONSOLE_LVO_I	SET	1
+	INCLUDE	lvo/console_lib.i
+	ENDC

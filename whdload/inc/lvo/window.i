@@ -1,0 +1,4 @@
+	IFND	WINDOW_LVO_I
+WINDOW_LVO_I	SET	1
+	INCLUDE	lvo/window_lib.i
+	ENDC

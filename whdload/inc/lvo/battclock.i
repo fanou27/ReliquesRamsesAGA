@@ -1,0 +1,4 @@
+	IFND	BATTCLOCK_LVO_I
+BATTCLOCK_LVO_I	SET	1
+	INCLUDE	lvo/battclock_lib.i
+	ENDC

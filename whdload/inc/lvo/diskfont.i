@@ -1,0 +1,4 @@
+	IFND	DISKFONT_LVO_I
+DISKFONT_LVO_I	SET	1
+	INCLUDE	lvo/diskfont_lib.i
+	ENDC

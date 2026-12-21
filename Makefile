@@ -11,7 +11,8 @@
 #   make donnees  reconvertit le tombeau depuis ../RamsesJFX (tools/tombeau.py) et refait le son
 #   make auto     ADF d'essai : le pilote automatique joue la solution (build/auto.adf)
 #   make musique  refait seulement la musique et les bruitages (tools/musique.py)
-#   make dist     archives pour la Release GitHub
+#   make whdload  paquet WHDLoad des 15 tombeaux (dist/ReliquesRamsesII_AGA.lha), make cle-whdload : sur la clé
+#   make dist     archives pour la Release GitHub (paquet WHDLoad + disquette de Ramsès)
 #   make clean
 
 VBCC     ?= $(HOME)/amiga/vbcc
@@ -26,8 +27,10 @@ CFLAGS = +aos68k -c99 -O2 -cpu=68020 -Isrc -I$(FANOUAGA)/include -I$(NDK)/Includ
 LIB    = $(FANOUAGA)/lib/fanouaga.lib
 SRCS   = $(wildcard src/*.c)
 VERSION := $(shell cat VERSION)
-DONNEES = $(wildcard data/*.fai data/*.fab data/*.fah data/*.faf data/*.pal data/*.avt data/*.mod data/*.fsb)
-TOMBEAUX ?= ramses
+DONNEES = $(filter-out data/LISEZMOI.txt,$(wildcard data/*.fai data/*.fab data/*.fah data/*.faf data/*.pal data/*.avt data/*.mod data/*.fsb data/*.txt))
+# la disquette (880 Ko) n'a que le tombeau de Ramsès ; le paquet WHDLoad les a tous
+DONNEES_ADF = $(filter-out $(foreach t,$(filter-out ramses,$(TOMBEAUX)),data/$(t).%),$(filter-out data/tombeaux.txt,$(DONNEES)))
+TOMBEAUX ?= ramses kheops toutankhamon khephren mykerinos djeser snefrou hatchepsout thoutmosis amenhotep akhenaton nefertiti sethi nefertari cleopatre
 
 all: build/ramses
 
@@ -49,7 +52,7 @@ adf: all
 	xdftool build/ramses.adf write disk/s/startup-sequence s/startup-sequence
 	xdftool build/ramses.adf write build/ramses ramses
 	xdftool build/ramses.adf makedir data
-	for f in $(DONNEES); do xdftool build/ramses.adf write $$f $$f; done
+	for f in $(DONNEES_ADF); do xdftool build/ramses.adf write $$f $$f; done
 
 # ADF d'essai : le pilote automatique joue la solution du tombeau, puis le jeu s'arrête
 # (journal dans ramses.log sur la disquette).
@@ -77,7 +80,7 @@ run-thea: all
 FA_PORT ?= /dev/ttyUSB0
 send: all
 	python3 $(FANOUAGA)/tools/fa_send.py --port $(FA_PORT) --fichier build/ramses=RAM:ramses/ramses \
-	  $(foreach f,$(wildcard $(DONNEES)),--fichier $(f)=RAM:ramses/$(f)) --lancer RAM:ramses ramses
+	  $(foreach f,$(DONNEES_ADF),--fichier $(f)=RAM:ramses/$(f)) --lancer RAM:ramses ramses
 
 # Disquette « THEA » : le jeu + fa_link (et le serial.device de TA THEA1200, sous licence : cette
 # disquette ne part jamais sur GitHub). Startup-sequence : le jeu ; s'il se termine par F9, fa_link.
@@ -93,7 +96,9 @@ adf-thea: adf
 		+ write $(FANOUAGA)/build/fa_link fa_link + makedir devs + write $(FANOUAGA)/build/serial.device devs/serial.device
 	@xdftool $(THEA_ADF) info | tail -1
 
-FA_UNITE ?= 0
+# DF1: (par défaut) : fa_link lancé depuis le carrousel, son .cfg met Games/ReliquesRamses.adf dans DF1:
+#   (make cle-thea de FanouAGA) ; FA_UNITE=0 : fa_link lancé par F9 depuis le jeu, il réécrit DF0:.
+FA_UNITE ?= 1
 send-adf: adf-thea
 	python3 $(FANOUAGA)/tools/fa_send.py --port $(FA_PORT) --adf $(THEA_ADF) --unite $(FA_UNITE)
 
@@ -106,6 +111,37 @@ cle-thea: adf-thea
 	@if command -v gio >/dev/null; then gio mount -u "$(CLE)" 2>/dev/null || true; fi
 	@echo "Games/ReliquesRamses.adf et .cfg en place ; clé démontée."
 
+# Paquet WHDLoad (la version « disque dur », lancée par le carrousel de la THEA1200) :
+#   dist/ReliquesRamsesII_AGA.lha = ReliquesRamsesII/ReliquesRamses.slave + jeu/ramses + jeu/data/
+# Le slave est assemblé avec WHDLoad_dev (whdload.de) : make whdload WHDLOAD_DEV=/chemin/WHDLoad
+# (téléchargé et décompressé tout seul dans build/ s'il manque, avec lhasa : sudo apt install lhasa).
+WHDLOAD_DEV ?= build/whd/WHDLoad
+WHD = build/ReliquesRamsesII
+$(WHDLOAD_DEV)/Include/whdload.i:
+	mkdir -p build/whd
+	cd build/whd && curl -sSO https://whdload.de/whdload/WHDLoad_dev.lha && lha xq WHDLoad_dev.lha
+whdload: all $(WHDLOAD_DEV)/Include/whdload.i
+	rm -rf $(WHD) && mkdir -p $(WHD)/jeu/data dist
+	vasmm68k_mot -Fhunkexe -nosym -quiet -I$(WHDLOAD_DEV)/Include -I$(WHDLOAD_DEV)/Src/sources -Iwhdload/inc \
+	  -I$(NDK)/Include_I whdload/ReliquesRamses.asm -o $(WHD)/ReliquesRamses.slave
+	cp build/ramses $(WHD)/jeu/
+	cp $(DONNEES) $(WHD)/jeu/data/
+	cp whdload/LisezMoi.txt $(WHD)/
+	python3 tools/lha.py dist/ReliquesRamsesII_AGA.lha $(WHD)
+	@lha t dist/ReliquesRamsesII_AGA.lha >/dev/null && echo "Archive relue par lha : intacte."
+	@ls -l dist/ReliquesRamsesII_AGA.lha
+
+# Le paquet WHDLoad dans Games/ par le câble (disque GAMES: de fa_link, 1,4 Mo compressé : environ 10 min).
+send-games: whdload
+	python3 $(FANOUAGA)/tools/fa_send.py --port $(FA_PORT) --fichier dist/ReliquesRamsesII_AGA.lha=GAMES:ReliquesRamsesII_AGA.lha
+
+# Le paquet dans Games/ de la clé (le carrousel le lance comme les autres jeux WHDLoad).
+cle-whdload: whdload
+	@test -n "$(CLE)" -a -d "$(CLE)/Games" || { echo "Clé THEA1200 introuvable : make cle-whdload CLE=/media/..."; exit 1; }
+	cp dist/ReliquesRamsesII_AGA.lha "$(CLE)/Games/"
+	@if command -v gio >/dev/null; then gio mount -u "$(CLE)" 2>/dev/null || true; fi
+	@echo "Games/ReliquesRamsesII_AGA.lha en place ; clé démontée."
+
 # Les tombeaux convertis depuis la version PC (il faut le dépôt RamsesJFX à côté) :
 # personnages, objets, effets et panneau (--communs), puis chaque tombeau (.fai, .fab, .avt).
 donnees:
@@ -113,17 +149,18 @@ donnees:
 	for t in $(TOMBEAUX); do python3 tools/apercu_tombeau.py data $$t; done
 	python3 $(FANOUAGA)/tools/fa_police.py -o data/police.faf --taille 9 --gras
 	python3 $(FANOUAGA)/tools/fa_police.py -o data/petite.faf --taille 8 --gras --seuil 110
-	python3 tools/musique.py
+	python3 tools/musique.py $(TOMBEAUX)
 
 # Seulement la musique et les bruitages (data/ramses.mod, data/sons.fsb, src/sons.h).
 musique:
-	python3 tools/musique.py
+	python3 tools/musique.py $(TOMBEAUX)
 	xmp -q -o build/musique.wav -t 62 data/ramses.mod 2>/dev/null && echo "aperçu : build/musique.wav (xmp)" || true
 
 dist: adf
 	rm -rf dist && mkdir -p dist
-	cp build/ramses.adf dist/ReliquesRamsesII-AGA-$(VERSION).adf
-	zip -q dist/ReliquesRamsesII-AGA-$(VERSION).zip build/ramses $(DONNEES)
+	$(MAKE) whdload
+	mv dist/ReliquesRamsesII_AGA.lha dist/ReliquesRamsesII_AGA-$(VERSION).lha
+	cp build/ramses.adf dist/ReliquesRamsesII-AGA-Ramses-$(VERSION).adf
 	@echo "dist/ : $$(ls dist)"
 
 clean:
@@ -131,4 +168,4 @@ clean:
 
 FORCE:
 
-.PHONY: adf-thea cle-thea send-adf all adf auto run run-thea send donnees musique dist clean FORCE
+.PHONY: send-games whdload cle-whdload adf-thea cle-thea send-adf all adf auto run run-thea send donnees musique dist clean FORCE

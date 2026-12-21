@@ -1,0 +1,4 @@
+	IFND	EXPANSION_LVO_I
+EXPANSION_LVO_I	SET	1
+	INCLUDE	lvo/expansion_lib.i
+	ENDC

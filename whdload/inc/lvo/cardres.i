@@ -1,0 +1,4 @@
+	IFND	CARDRES_LVO_I
+CARDRES_LVO_I	SET	1
+	INCLUDE	lvo/cardres_lib.i
+	ENDC

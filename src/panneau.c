@@ -149,3 +149,12 @@ void panneau_inventaire(const WORD inv[3])
     objet(p_main, inv[1], (UWORD)(emp_x[1] - emp_x[0] + 11), 10);    /* sac 1 */
     objet(p_sac, inv[2], 9, 10);                                     /* sac 2 */
 }
+
+/* 1.0.0 : l'écran titre n'a ni chrono, ni vies, ni objets */
+void panneau_cacher(void)
+{
+    fa_pair_clear(p_chrono);
+    fa_pair_clear(p_vies);
+    fa_pair_clear(p_main);
+    fa_pair_clear(p_sac);
+}

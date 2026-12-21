@@ -1,0 +1,4 @@
+	IFND	INPUT_LVO_I
+INPUT_LVO_I	SET	1
+	INCLUDE	lvo/input_lib.i
+	ENDC

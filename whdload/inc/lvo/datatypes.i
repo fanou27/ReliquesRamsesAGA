@@ -1,0 +1,4 @@
+	IFND	DATATYPES_LVO_I
+DATATYPES_LVO_I	SET	1
+	INCLUDE	lvo/datatypes_lib.i
+	ENDC

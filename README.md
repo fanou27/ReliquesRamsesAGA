@@ -4,9 +4,9 @@ Portage sur Amiga 1200 de **Les Reliques de Ramsès II** (versions GX4000 et PC 
 [FanouAGA](https://github.com/fanou27/FanouAGA). Cible : un A1200 de base (68EC020 à 14 MHz, 2 Mo de chip),
 donc aussi la THEA1200 et FS-UAE. Écran 320 × 256 en 256 couleurs, 15 tombeaux, 410 salles.
 
-(c) 2026 ALONSO Stéphane [Fanou] - dépôt privé, tous droits réservés.
+(c) 2026 ALONSO Stéphane [Fanou] - licence MIT (fichier LICENSE) : code, graphismes, musique et textes.
 
-Version actuelle : **0.7.3** (étape 6, le tombeau de Ramsès jouable de bout en bout). Historique : [`CHANGELOG.md`](CHANGELOG.md).
+Version actuelle : **1.0.0** (la version complète : 15 tombeaux, écran titre, paquet WHDLoad). Historique : [`CHANGELOG.md`](CHANGELOG.md).
 Conception complète : `doc/` et le document « API matérielle AGA en C – conception ».
 
 ## Les dossiers voisins
@@ -33,6 +33,7 @@ make donnees  # reconvertit le tombeau depuis ../RamsesJFX (il faut python3-pil 
 make auto     # disquette d'essai : le pilote automatique joue la solution (build/auto.adf)
 make cle-thea # la première fois : Games/ReliquesRamses.adf (jeu + fa_link) et .cfg sur la clé
 make send-adf # ensuite : F9 dans le jeu, puis la disquette du carrousel est réécrite par le câble
+make whdload  # le paquet WHDLoad des 15 tombeaux (dist/ReliquesRamsesII_AGA.lha) ; make cle-whdload : sur la clé
 make dist     # archives de la Release
 ./publier-github.sh
 ```
@@ -48,7 +49,7 @@ make dist     # archives de la Release
 | 4 | panneau : nom, description, chrono, vies et objets en sprites ; Workbench fermé au lancement | 0.5.0 |
 | 5 | son : le thème en module ProTracker (oud, qanun, ney, darbouka), deux ambiances, 15 bruitages | 0.6.0 |
 | 6 | le jeu : la pyramide de Ramsès jouable de bout en bout, salles composées au blitter, pilote automatique | 0.7.0 |
-| 7 | finition : les 14 autres tombeaux, testés au pilote automatique | |
+| 7 | les 15 tombeaux, musique par tombeau, écran titre, paquet WHDLoad pour la THEA1200 | 1.0.0 |
 
 ## Jouer (0.7.0)
 
@@ -64,3 +65,13 @@ make dist     # archives de la Release
 
 Pour les essais : `ramses auto` (le pilote automatique joue la solution du tombeau, journal dans
 `ramses.log`), `ramses auto immortel` (on ne meurt pas), `ramses auto turbo` (4 fois plus vite).
+
+## Merci
+
+- **Frank Wille** : ptplayer, le lecteur de modules ProTracker (domaine public).
+- **Wepl et l'équipe WHDLoad** : WHDLoad et `kick31.s`, qui lance le jeu depuis le carrousel.
+- **Miłosław Olejnik** : son travail sur la THEA1200 (Potion1) nous a donné le chemin de la clé USB
+  (`/tmp/mnt/usb0`), qui permet à fa_link d'écrire dans Games/ par le câble.
+- La version PC (RamsesJFX) et la version GX4000 sont du même auteur.
+
+Licence MIT (fichier `LICENSE`) : jouez, lisez, modifiez, réutilisez, en citant l'auteur.

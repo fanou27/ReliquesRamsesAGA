@@ -1,0 +1,4 @@
+	IFND	STRING_LVO_I
+STRING_LVO_I	SET	1
+	INCLUDE	lvo/string_lib.i
+	ENDC

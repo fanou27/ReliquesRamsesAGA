@@ -1,0 +1,4 @@
+	IFND	LAYOUT_LVO_I
+LAYOUT_LVO_I	SET	1
+	INCLUDE	lvo/layout_lib.i
+	ENDC

@@ -1,0 +1,4 @@
+	IFND	FUELGAUGE_LVO_I
+FUELGAUGE_LVO_I	SET	1
+	INCLUDE	lvo/fuelgauge_lib.i
+	ENDC

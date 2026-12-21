@@ -1,0 +1,4 @@
+	IFND	IFFPARSE_LVO_I
+IFFPARSE_LVO_I	SET	1
+	INCLUDE	lvo/iffparse_lib.i
+	ENDC

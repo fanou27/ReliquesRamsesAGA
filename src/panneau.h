@@ -14,5 +14,6 @@ void panneau_salle(fa_bitmap *bm, const char *nom, const char *message);
 void panneau_montrer(void);           /* après fa_init() : place les sprites */
 void panneau_chrono(UWORD secondes);  /* rouge pendant les 5 dernières minutes */
 void panneau_vies(UWORD vies);
-void panneau_inventaire(const WORD inv[3]);   /* -1 = vide ; 0 = la main, 1 et 2 = le sac */
+void panneau_inventaire(const WORD inv[3]);
+void panneau_cacher(void);           /* efface chrono, vies, main et sac (écran titre) */
 #endif

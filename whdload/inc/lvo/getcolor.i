@@ -1,0 +1,4 @@
+	IFND	GETCOLOR_LVO_I
+GETCOLOR_LVO_I	SET	1
+	INCLUDE	lvo/getcolor_lib.i
+	ENDC

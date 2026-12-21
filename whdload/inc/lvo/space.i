@@ -1,0 +1,4 @@
+	IFND	SPACE_LVO_I
+SPACE_LVO_I	SET	1
+	INCLUDE	lvo/space_lib.i
+	ENDC

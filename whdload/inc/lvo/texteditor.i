@@ -1,0 +1,4 @@
+	IFND	TEXTEDITOR_LVO_I
+TEXTEDITOR_LVO_I	SET	1
+	INCLUDE	lvo/texteditor_lib.i
+	ENDC
