@@ -127,7 +127,7 @@ whdload: all $(WHDLOAD_DEV)/Include/whdload.i
 	cp build/ramses $(WHD)/jeu/
 	cp $(DONNEES) $(WHD)/jeu/data/
 	cp whdload/LisezMoi.txt $(WHD)/
-	python3 tools/lha.py dist/ReliquesRamsesII_AGA.lha $(WHD)
+	python3 tools/lha.py dist/ReliquesRamsesII_AGA.lha $(WHD) whdload/S
 	@lha t dist/ReliquesRamsesII_AGA.lha >/dev/null && echo "Archive relue par lha : intacte."
 	@ls -l dist/ReliquesRamsesII_AGA.lha
 

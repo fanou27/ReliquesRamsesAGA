@@ -27,7 +27,7 @@
 #include "decor.h"
 #include "pilote.h"
 
-#define VERSION_JEU "1.0.0"
+#define VERSION_JEU "1.0.1"
 #define KEY_TAB    0x42
 #define KEY_P      0x19
 #define KEY_M      0x37

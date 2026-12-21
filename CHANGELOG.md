@@ -1,5 +1,12 @@
 # Historique de Les Reliques de Ramsès II (Amiga AGA)
 
+## 1.0.1 (21 décembre 2026) - le paquet démarre sur la THEA1200
+
+- La THEA1200 ne reconnaît pas l'archive comme un jeu WHDLoad de sa base : elle la monte comme disque
+  sous Kickstart 3.0 et s'arrêtait au Shell. L'archive contient maintenant `S/startup-sequence`
+  (`whdload/S/startup-sequence`) qui lance le jeu depuis `ReliquesRamsesII/jeu` : essayé dans FS-UAE
+  avec le Kickstart 3.0 (39.106). Le slave reste dans l'archive pour WHDLoad sur un vrai Amiga.
+
 ## 1.0.0 (21 décembre 2026) - livraison 2 : la version complète, dépôt public
 
 - **Licence MIT** pour tout le jeu (code, graphismes, musique, textes), comme FanouAGA.

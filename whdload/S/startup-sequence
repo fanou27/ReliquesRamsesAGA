@@ -1,0 +1,3 @@
+;  Lancement sans WHDLoad : la THEA1200 monte l archive et la demarre.
+cd ReliquesRamsesII/jeu
+ramses
