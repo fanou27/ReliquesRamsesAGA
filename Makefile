@@ -142,7 +142,7 @@ hdf: all
 	xdftool $(HDF) write build/hdf-startup s/startup-sequence + write build/ramses jeu/ramses
 	@for f in $(DONNEES); do xdftool $(HDF) write $$f jeu/data/$$(basename $$f); done
 	@xdftool $(HDF) info | head -2
-# Sur la clé (6 Mo : plus rapide que le câble, environ 40 min à 2,6 Ko/s)
+# Sur la clé (6 Mo : plus rapide que le câble, environ 12 min à 8 Ko/s avec fa_link 1.5)
 cle-hdf: hdf
 	@test -n "$(CLE)" -a -d "$(CLE)/Games" || { echo "Clé THEA1200 introuvable : make cle-hdf CLE=/media/..."; exit 1; }
 	cp $(HDF) "$(CLE)/Games/"
@@ -151,7 +151,7 @@ cle-hdf: hdf
 send-hdf: hdf
 	python3 $(FANOUAGA)/tools/fa_send.py --port $(FA_PORT) --fichier $(HDF)=GAMES:ReliquesRamsesII_AGA.hdf
 
-# Le paquet WHDLoad dans Games/ par le câble (disque GAMES: de fa_link, 1,4 Mo compressé : environ 10 min).
+# Le paquet WHDLoad dans Games/ par le câble (disque GAMES: de fa_link, 1,4 Mo compressé : environ 3 min avec fa_link 1.5).
 send-games: whdload
 	python3 $(FANOUAGA)/tools/fa_send.py --port $(FA_PORT) --fichier dist/ReliquesRamsesII_AGA.lha=GAMES:ReliquesRamsesII_AGA.lha
 
