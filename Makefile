@@ -131,6 +131,26 @@ whdload: all $(WHDLOAD_DEV)/Include/whdload.i
 	@lha t dist/ReliquesRamsesII_AGA.lha >/dev/null && echo "Archive relue par lha : intacte."
 	@ls -l dist/ReliquesRamsesII_AGA.lha
 
+# Disque dur pour le carrousel de la THEA1200 (qui ne lance pas un .lha inconnu) :
+# une image .hdf sans RDB (FFS de la ROM, géométrie 32 secteurs / 1 tête), amorçable,
+# le jeu complet dans jeu/, S/startup-sequence qui le lance. Aucun fichier sous licence.
+HDF = dist/ReliquesRamsesII_AGA.hdf
+hdf: all
+	mkdir -p dist && rm -f $(HDF)
+	xdftool $(HDF) create size=6M + format "Ramses" ffs + makedir s + makedir jeu + makedir jeu/data
+	printf 'cd jeu\nramses\n' > build/hdf-startup
+	xdftool $(HDF) write build/hdf-startup s/startup-sequence + write build/ramses jeu/ramses
+	@for f in $(DONNEES); do xdftool $(HDF) write $$f jeu/data/$$(basename $$f); done
+	@xdftool $(HDF) info | head -2
+# Sur la clé (6 Mo : plus rapide que le câble, environ 40 min à 2,6 Ko/s)
+cle-hdf: hdf
+	@test -n "$(CLE)" -a -d "$(CLE)/Games" || { echo "Clé THEA1200 introuvable : make cle-hdf CLE=/media/..."; exit 1; }
+	cp $(HDF) "$(CLE)/Games/"
+	@if command -v gio >/dev/null; then gio mount -u "$(CLE)" 2>/dev/null || true; fi
+	@echo "Games/ReliquesRamsesII_AGA.hdf en place ; clé démontée."
+send-hdf: hdf
+	python3 $(FANOUAGA)/tools/fa_send.py --port $(FA_PORT) --fichier $(HDF)=GAMES:ReliquesRamsesII_AGA.hdf
+
 # Le paquet WHDLoad dans Games/ par le câble (disque GAMES: de fa_link, 1,4 Mo compressé : environ 10 min).
 send-games: whdload
 	python3 $(FANOUAGA)/tools/fa_send.py --port $(FA_PORT) --fichier dist/ReliquesRamsesII_AGA.lha=GAMES:ReliquesRamsesII_AGA.lha

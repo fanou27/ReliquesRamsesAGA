@@ -6,6 +6,11 @@
   sous Kickstart 3.0 et s'arrêtait au Shell. L'archive contient maintenant `S/startup-sequence`
   (`whdload/S/startup-sequence`) qui lance le jeu depuis `ReliquesRamsesII/jeu` : essayé dans FS-UAE
   avec le Kickstart 3.0 (39.106). Le slave reste dans l'archive pour WHDLoad sur un vrai Amiga.
+- Sur la vraie THEA, le carrousel ne démarre toujours pas un .lha inconnu (seulement ceux de sa base) ;
+  le .lha marche depuis le Workbench (`LHA x DH2:Games/ReliquesRamsesII_AGA.lha RAM:`).
+- **Image disque dur** `dist/ReliquesRamsesII_AGA.hdf` (`make hdf`, `make cle-hdf CLE=…`, `make send-hdf`) :
+  6 Mo, FFS de la ROM sans RDB, amorçable, le jeu complet (titre + 15 tombeaux). Pour le carrousel.
+  Essayée dans FS-UAE avec le Kickstart 3.0 : démarre sur l'écran titre.
 
 ## 1.0.0 (21 décembre 2026) - livraison 2 : la version complète, dépôt public
 
